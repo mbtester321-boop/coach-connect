@@ -45,9 +45,8 @@ async function Dashboard() {
       .single(),
     supabase
       .from("plans")
-      .select(
-        "id, title, price_cents, is_published, workouts(count), plan_purchases(count)",
-      )
+      // plan_purchases(count) would need access to every column of that table.
+      .select("id, title, price_cents, is_published, workouts(count), plan_purchases(id)")
       .eq("coach_id", viewer.id)
       .eq("plan_purchases.status", "completed")
       .order("created_at", { ascending: false }),
@@ -66,7 +65,7 @@ async function Dashboard() {
   if (reports.error) throw reports.error;
 
   const athleteCount = plans.data.reduce(
-    (total, plan) => total + (plan.plan_purchases[0]?.count ?? 0),
+    (total, plan) => total + plan.plan_purchases.length,
     0,
   );
 
@@ -150,7 +149,7 @@ async function Dashboard() {
                     )}
                     <span className={`mt-1 block ${mutedClass}`}>
                       {pluralize(plan.workouts[0]?.count ?? 0, "workout")} ·{" "}
-                      {pluralize(plan.plan_purchases[0]?.count ?? 0, "athlete")}{" "}
+                      {pluralize(plan.plan_purchases.length, "athlete")}{" "}
                       enrolled
                     </span>
                   </span>
