@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireCoach } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { formText, isUuid, type ActionResult } from "@/lib/utils";
+import { MAX_PRICE_CENTS, MIN_PRICE_CENTS } from "@/lib/pricing";
+import { formatPrice, formText, isUuid, type ActionResult } from "@/lib/utils";
 import { isValidSlot, type Slot } from "@/lib/schedule";
 import { parseWorkoutDraft } from "@/lib/workout";
 
@@ -40,8 +41,14 @@ export async function createPlan(form: FormData): Promise<ActionResult> {
   if (!title) return { error: "Enter a title." };
 
   const priceCents = Math.round(Number(formText(form, "price", 20)) * 100);
-  if (!Number.isInteger(priceCents) || priceCents < 50 || priceCents > 999_999) {
-    return { error: "Enter a price between $0.50 and $9,999.99." };
+  if (
+    !Number.isInteger(priceCents) ||
+    priceCents < MIN_PRICE_CENTS ||
+    priceCents > MAX_PRICE_CENTS
+  ) {
+    return {
+      error: `Enter a monthly price between ${formatPrice(MIN_PRICE_CENTS)} and ${formatPrice(MAX_PRICE_CENTS)}.`,
+    };
   }
 
   const supabase = await createClient();

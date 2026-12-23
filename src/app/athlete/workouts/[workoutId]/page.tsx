@@ -54,6 +54,7 @@ async function Workout({ params }: Pick<Props, "params">) {
       .select("id")
       .eq("athlete_id", viewer.id)
       .eq("plan_id", workout.plans.id)
+      .eq("status", "completed")
       .maybeSingle(),
     supabase
       .from("workout_logs")

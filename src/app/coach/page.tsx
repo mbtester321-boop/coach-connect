@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flag, Users } from "lucide-react";
+import { Flag, Users, Wallet } from "lucide-react";
 import { Suspense } from "react";
 import ActionForm from "@/components/ActionForm";
 import {
@@ -9,12 +9,15 @@ import {
   inputClass,
   Loading,
   mutedClass,
+  Notice,
   PageShell,
 } from "@/components/ui";
 import { requireCoach } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { formatPrice, pluralize } from "@/lib/utils";
+import { formatMonthly } from "@/lib/pricing";
+import { pluralize } from "@/lib/utils";
 import { createPlan, updateProfile } from "./actions";
+import PriceField from "./PriceField";
 
 export const metadata: Metadata = { title: "Coach Dashboard" };
 
@@ -37,7 +40,7 @@ async function Dashboard() {
   const [profile, plans, unread, reports] = await Promise.all([
     supabase
       .from("profiles")
-      .select("full_name, specialty, bio")
+      .select("full_name, specialty, bio, payouts_ready")
       .eq("id", viewer.id)
       .single(),
     supabase
@@ -46,6 +49,7 @@ async function Dashboard() {
         "id, title, price_cents, is_published, workouts(count), plan_purchases(count)",
       )
       .eq("coach_id", viewer.id)
+      .eq("plan_purchases.status", "completed")
       .order("created_at", { ascending: false }),
     supabase
       .from("messages")
@@ -69,7 +73,7 @@ async function Dashboard() {
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
       <section>
-        <div className="mb-8 grid gap-4 sm:grid-cols-2">
+        <div className="mb-8 grid gap-4 sm:grid-cols-3">
           <Link
             href="/coach/athletes"
             className={`${cardClass} flex items-center gap-4 transition-colors hover:border-indigo-400`}
@@ -100,7 +104,30 @@ async function Dashboard() {
               </span>
             </span>
           </Link>
+          <Link
+            href="/coach/earnings"
+            className={`${cardClass} flex items-center gap-4 transition-colors hover:border-indigo-400`}
+          >
+            <Wallet className="size-6 shrink-0 text-indigo-600" aria-hidden />
+            <span>
+              <span className="block font-semibold">Earnings</span>
+              <span className={mutedClass}>
+                {profile.data.payouts_ready ? "Balance and withdrawals" : "Set up payouts"}
+              </span>
+            </span>
+          </Link>
         </div>
+        {!profile.data.payouts_ready && plans.data.some((plan) => plan.is_published) && (
+          <div className="mb-8">
+            <Notice tone="info">
+              Athletes can&apos;t subscribe to your plans until you{" "}
+              <Link href="/coach/earnings" className="underline">
+                set up payouts
+              </Link>
+              .
+            </Notice>
+          </div>
+        )}
         <h2 className="text-xl font-semibold">Your training plans</h2>
         {plans.data.length === 0 ? (
           <p className={`mt-4 ${cardClass} ${mutedClass}`}>
@@ -127,7 +154,7 @@ async function Dashboard() {
                       enrolled
                     </span>
                   </span>
-                  <span className="font-semibold">{formatPrice(plan.price_cents)}</span>
+                  <span className="font-semibold">{formatMonthly(plan.price_cents)}</span>
                 </Link>
               </li>
             ))}
@@ -150,21 +177,10 @@ async function Dashboard() {
             <Field label="Description">
               <textarea name="description" rows={3} maxLength={500} className={inputClass} />
             </Field>
-            <Field label="Price (USD)">
-              <input
-                name="price"
-                type="number"
-                required
-                min="0.50"
-                max="9999.99"
-                step="0.01"
-                placeholder="19.99"
-                className={inputClass}
-              />
-            </Field>
+            <PriceField />
             <label className="flex items-center gap-2 text-sm">
               <input name="is_published" type="checkbox" defaultChecked />
-              Publish so athletes can buy it
+              Publish so athletes can subscribe
             </label>
           </ActionForm>
         </section>

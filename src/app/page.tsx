@@ -18,8 +18,8 @@ const athleteFeatures = [
   },
   {
     icon: CreditCard,
-    title: "Buy training plans",
-    body: "Purchase a structured programme once, or subscribe to ongoing coaching. Everything lands in your dashboard instantly.",
+    title: "Subscribe to a plan",
+    body: "Pay monthly for a coach's training plan and cancel any time. It lands in your dashboard right away.",
   },
   {
     icon: Layers,
@@ -65,7 +65,7 @@ const steps = [
   {
     step: "02",
     title: "Match up",
-    body: "Athletes browse and buy a plan. Coaches publish plans and build their roster.",
+    body: "Athletes browse and subscribe to a plan. Coaches publish plans and build their roster.",
   },
   {
     step: "03",
@@ -97,7 +97,7 @@ export default function Home() {
               .
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-pretty text-slate-600 dark:text-slate-300">
-              CoachConnect is where athletes find a coach, buy a training plan
+              CoachConnect is where athletes find a coach, subscribe to a training plan
               and log every superset — and where coaches build those plans,
               generate structured workouts with AI, and run their whole roster
               from one place.

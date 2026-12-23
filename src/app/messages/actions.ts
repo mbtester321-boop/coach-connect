@@ -30,7 +30,7 @@ export async function sendMessage(partnerId: string, body: string): Promise<Acti
   if (!text) return { error: "Write a message first." };
 
   // Row Level Security only allows messages between a coach and an athlete
-  // who bought one of their plans.
+  // who subscribe to one of their plans.
   const supabase = await createClient();
   const { error } = await supabase.from("messages").insert({
     ...conversation.pair,

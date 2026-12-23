@@ -23,6 +23,7 @@ export type Database = {
           bio: string | null;
           specialty: string | null;
           avatar_url: string | null;
+          payouts_ready: boolean;
           created_at: string;
         };
         Insert: {
@@ -244,6 +245,9 @@ export type Database = {
           amount_cents: number | null;
           status: string;
           purchased_at: string;
+          stripe_subscription_id: string | null;
+          current_period_end: string | null;
+          cancel_at_period_end: boolean;
         };
         Insert: {
           id?: string;
@@ -253,6 +257,9 @@ export type Database = {
           amount_cents?: number | null;
           status?: string;
           purchased_at?: string;
+          stripe_subscription_id?: string | null;
+          current_period_end?: string | null;
+          cancel_at_period_end?: boolean;
         };
         Update: {
           id?: string;
@@ -262,6 +269,9 @@ export type Database = {
           amount_cents?: number | null;
           status?: string;
           purchased_at?: string;
+          stripe_subscription_id?: string | null;
+          current_period_end?: string | null;
+          cancel_at_period_end?: boolean;
         };
         Relationships: [
           {

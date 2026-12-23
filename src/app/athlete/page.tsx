@@ -15,6 +15,7 @@ import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { bySchedule, groupByWeek } from "@/lib/schedule";
 import { pluralize } from "@/lib/utils";
+import ManageSubscription from "./ManageSubscription";
 import PurchaseWatcher from "./PurchaseWatcher";
 
 export const metadata: Metadata = { title: "Athlete Dashboard" };
@@ -41,7 +42,8 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/athlete">, "searchPa
     supabase
       .from("plan_purchases")
       .select(
-        `id, plans(id, title, description, coach_id,
+        `id, status, current_period_end, cancel_at_period_end,
+         plans(id, title, description, coach_id,
            workouts(id, title, focus_area, week, day, order_index))`,
       )
       .eq("athlete_id", viewer.id)
@@ -67,8 +69,11 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/athlete">, "searchPa
   if (done.error) throw done.error;
   if (unread.error) throw unread.error;
 
+  const active = purchases.data.filter(({ status }) => status === "completed");
+  const pastDue = purchases.data.filter(({ status }) => status === "past_due");
+  const ended = purchases.data.filter(({ status }) => status === "ended");
   const finished = new Set(done.data.map((log) => log.workout_id));
-  const coachIds = [...new Set(purchases.data.map(({ plans }) => plans.coach_id))];
+  const coachIds = [...new Set(active.map(({ plans }) => plans.coach_id))];
   const coaches = coachIds.length
     ? await supabase.from("profiles").select("id, full_name").in("id", coachIds)
     : { data: [], error: null };
@@ -88,14 +93,21 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/athlete">, "searchPa
         <Notice tone="success">Workout saved. Nice work!</Notice>
       )}
 
+      {pastDue.length > 0 && (
+        <Notice tone="error">
+          Your last payment for {pastDue.map(({ plans }) => plans.title).join(" and ")} failed, so
+          it&apos;s locked for now. <ManageSubscription label="Update your card" />
+        </Notice>
+      )}
+
       <section>
         <h2 className="text-xl font-semibold">Your plans</h2>
-        {purchases.data.length === 0 && (
+        {active.length === 0 && (
           <div className={`mt-4 ${cardClass}`}>
             <p className={mutedClass}>
               {purchase === "success"
                 ? "Your plan is being added and should appear here in a few seconds."
-                : "You haven't bought a plan yet."}
+                : "You don't have an active plan."}
             </p>
             <Link href="/coaches" className={`mt-4 ${buttonClass}`}>
               Browse Coaches
@@ -103,7 +115,7 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/athlete">, "searchPa
           </div>
         )}
         <ul className="mt-4 grid gap-5 md:grid-cols-2">
-          {purchases.data.map(({ id, plans: plan }) => (
+          {active.map(({ id, plans: plan, current_period_end, cancel_at_period_end }) => (
             <li key={id} id={`plan-${plan.id}`} className={`${cardClass} scroll-mt-24`}>
               <h3 className="text-lg font-semibold">{plan.title}</h3>
               {plan.description && (
@@ -113,9 +125,31 @@ async function Dashboard({ searchParams }: Pick<PageProps<"/athlete">, "searchPa
                 <p className={`mt-4 ${mutedClass}`}>Your coach hasn&apos;t added workouts yet.</p>
               )}
               <PlanSchedule workouts={plan.workouts.sort(bySchedule)} finished={finished} />
+              {current_period_end && (
+                <p className={`mt-4 ${mutedClass}`}>
+                  {cancel_at_period_end ? "Cancelled. Yours until" : "Renews"}{" "}
+                  <LocalDate value={current_period_end} /> ·{" "}
+                  <ManageSubscription
+                    label={cancel_at_period_end ? "Resume subscription" : "Manage or cancel"}
+                  />
+                </p>
+              )}
             </li>
           ))}
         </ul>
+        {ended.length > 0 && (
+          <p className={`mt-4 ${mutedClass}`}>
+            Ended:{" "}
+            {ended.map(({ id, plans: plan }, index) => (
+              <span key={id}>
+                {index > 0 && ", "}
+                <Link href={`/coaches/${plan.coach_id}`} className="underline">
+                  {plan.title}
+                </Link>
+              </span>
+            ))}
+          </p>
+        )}
       </section>
 
       {coaches.data.length > 0 && (

@@ -58,12 +58,13 @@ async function Athlete({ params }: Pick<Props, "params">) {
   if (!isUuid(athleteId)) notFound();
 
   const supabase = await createClient();
-  // The profile is only visible to coaches whose plan this athlete bought.
+  // The profile is only visible to coaches whose plan this athlete subscribes to.
   const [profile, purchases, logs] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", athleteId).maybeSingle(),
     supabase
       .from("plan_purchases")
       .select("purchased_at, plans(title, coach_id)")
+      .eq("status", "completed")
       .eq("athlete_id", athleteId),
     supabase
       .from("workout_logs")

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Field, inputClass } from "@/components/ui";
 
 const roles = [
-  { value: "athlete", title: "Athlete", body: "Find a coach, buy plans and log workouts." },
+  { value: "athlete", title: "Athlete", body: "Find a coach, subscribe to plans and log workouts." },
   { value: "coach", title: "Coach", body: "Build plans, set prices and sell them." },
 ];
 

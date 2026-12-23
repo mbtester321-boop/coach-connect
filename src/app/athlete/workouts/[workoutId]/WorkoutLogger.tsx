@@ -43,7 +43,7 @@ export default function WorkoutLogger({
   canReportVideos,
 }: {
   workoutId: string;
-  /** Athletes who bought the plan can report a wrong demo to its coach. */
+  /** Athletes who subscribe to the plan can report a wrong demo to its coach. */
   canReportVideos: boolean;
   supersets: Superset[];
   previousSets: PreviousSet[];

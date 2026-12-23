@@ -40,11 +40,15 @@ async function Conversation({ params }: Pick<Props, "params">) {
       .eq("id", coachId)
       .eq("role", "coach")
       .maybeSingle(),
-    supabase.from("plan_purchases").select("plans(coach_id)").eq("athlete_id", viewer.id),
+    supabase
+      .from("plan_purchases")
+      .select("plans(coach_id)")
+      .eq("athlete_id", viewer.id)
+      .eq("status", "completed"),
   ]);
   if (coach.error) throw coach.error;
   if (purchases.error) throw purchases.error;
-  // Messaging opens up once the athlete has bought one of the coach's plans.
+  // Messaging opens up once the athlete subscribes to one of the coach's plans.
   const connected = purchases.data.some(({ plans }) => plans.coach_id === coachId);
   if (!coach.data || !connected) notFound();
 

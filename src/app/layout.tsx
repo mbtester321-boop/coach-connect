@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s · CoachConnect",
   },
   description:
-    "CoachConnect connects athletes with coaches: browse coaches, buy training plans, and log every superset, weight and rep.",
+    "CoachConnect connects athletes with coaches: browse coaches, subscribe to training plans, and log every superset, weight and rep.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

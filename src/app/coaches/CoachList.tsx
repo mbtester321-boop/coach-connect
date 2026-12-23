@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { cardClass, inputClass, mutedClass, secondaryButtonClass } from "@/components/ui";
-import { formatPrice, pluralize } from "@/lib/utils";
+import { formatMonthly } from "@/lib/pricing";
+import { pluralize } from "@/lib/utils";
 
 type Coach = {
   id: string;
@@ -59,7 +60,7 @@ export default function CoachList({ coaches }: { coaches: Coach[] }) {
                       ({pluralize(plan.workoutCount, "workout")})
                     </span>
                   </span>
-                  <span className="font-semibold">{formatPrice(plan.priceCents)}</span>
+                  <span className="font-semibold">{formatMonthly(plan.priceCents)}</span>
                 </li>
               ))}
             </ul>

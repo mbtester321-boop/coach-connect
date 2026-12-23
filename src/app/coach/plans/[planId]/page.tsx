@@ -11,7 +11,8 @@ import { requireCoach } from "@/lib/auth";
 import { loadExerciseVideos, videoProviderKey } from "@/lib/exercise-video";
 import { createClient } from "@/lib/supabase/server";
 import { bySchedule, groupByWeek, nextSlot, weekOptions } from "@/lib/schedule";
-import { byOrder, formatPrice, isUuid } from "@/lib/utils";
+import { formatMonthly } from "@/lib/pricing";
+import { byOrder, isUuid } from "@/lib/utils";
 import { DeleteWorkoutButton, MoveWorkout, PublishButton } from "./PlanButtons";
 import WorkoutBuilder from "./WorkoutBuilder";
 
@@ -75,7 +76,7 @@ async function Plan({ params }: Pick<PageProps<"/coach/plans/[planId]">, "params
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{plan.title}</h1>
           <p className={`mt-1 ${mutedClass}`}>
-            {formatPrice(plan.price_cents)} · {plan.is_published ? "Published" : "Draft"}
+            {formatMonthly(plan.price_cents)} · {plan.is_published ? "Published" : "Draft"}
           </p>
           {plan.description && <p className="mt-3 max-w-2xl">{plan.description}</p>}
         </div>

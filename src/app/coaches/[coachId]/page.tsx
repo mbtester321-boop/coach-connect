@@ -12,7 +12,8 @@ import {
 import { requireMember } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { bySchedule } from "@/lib/schedule";
-import { formatPrice, isUuid } from "@/lib/utils";
+import { formatMonthly } from "@/lib/pricing";
+import { isUuid } from "@/lib/utils";
 import PurchaseButton from "./PurchaseButton";
 
 export const metadata: Metadata = { title: "Coach" };
@@ -44,7 +45,7 @@ async function CoachProfile({
     supabase
       .from("profiles")
       .select(
-        `full_name, specialty, bio,
+        `full_name, specialty, bio, payouts_ready,
          plans!plans_coach_id_fkey(id, title, description, price_cents,
            workouts(id, title, week, day, order_index))`,
       )
@@ -52,13 +53,16 @@ async function CoachProfile({
       .eq("role", "coach")
       .eq("plans.is_published", true)
       .maybeSingle(),
-    supabase.from("plan_purchases").select("plan_id").eq("athlete_id", viewer.id),
+    supabase.from("plan_purchases").select("plan_id, status").eq("athlete_id", viewer.id),
   ]);
   if (coach.error) throw coach.error;
   if (purchases.error) throw purchases.error;
   if (!coach.data) notFound();
 
-  const owned = new Set(purchases.data.map((purchase) => purchase.plan_id));
+  // A failed payment still belongs to a subscription; the dashboard has the fix.
+  const owned = new Set(
+    purchases.data.filter(({ status }) => status !== "ended").map(({ plan_id }) => plan_id),
+  );
 
   return (
     <>
@@ -96,12 +100,17 @@ async function CoachProfile({
             </ul>
             {owned.has(plan.id) ? (
               <Link href={`/athlete#plan-${plan.id}`} className={secondaryButtonClass}>
-                Already Purchased — Open Plan
+                Already Subscribed — Open Plan
               </Link>
-            ) : viewer.role === "athlete" ? (
+            ) : viewer.role === "athlete" && coach.data!.payouts_ready ? (
               <PurchaseButton planId={plan.id} priceCents={plan.price_cents} />
             ) : (
-              <p className="font-semibold">{formatPrice(plan.price_cents)}</p>
+              <div>
+                <p className="font-semibold">{formatMonthly(plan.price_cents)}</p>
+                {!coach.data!.payouts_ready && (
+                  <p className={mutedClass}>Not open for subscriptions yet.</p>
+                )}
+              </div>
             )}
           </li>
         ))}

@@ -31,7 +31,10 @@ async function AthleteList() {
 
   // Row Level Security limits each of these to the coach's own plans and athletes.
   const [sales, logs, unread] = await Promise.all([
-    supabase.from("plan_purchases").select("athlete_id, plans(title, coach_id)"),
+    supabase
+      .from("plan_purchases")
+      .select("athlete_id, plans(title, coach_id)")
+      .eq("status", "completed"),
     supabase
       .from("workout_logs")
       .select("athlete_id, completed_at, created_at")
@@ -59,7 +62,7 @@ async function AthleteList() {
   if (athleteIds.length === 0) {
     return (
       <p className={`${cardClass} ${mutedClass}`}>
-        No athletes yet. They appear here once they buy one of your plans.
+        No athletes yet. They appear here once they subscribe to one of your plans.
       </p>
     );
   }

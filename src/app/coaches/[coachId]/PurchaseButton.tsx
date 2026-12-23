@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { buttonClass, Notice } from "@/components/ui";
+import { buttonClass, mutedClass, Notice } from "@/components/ui";
 import { invokeFunction } from "@/lib/functions";
-import { formatPrice } from "@/lib/utils";
+import { formatMonthly } from "@/lib/pricing";
 
 export default function PurchaseButton({
   planId,
@@ -33,8 +33,9 @@ export default function PurchaseButton({
   return (
     <div className="space-y-3">
       <button type="button" onClick={purchase} disabled={pending} className={buttonClass}>
-        {pending ? "Opening checkout…" : `Purchase Plan (${formatPrice(priceCents)})`}
+        {pending ? "Opening checkout…" : `Subscribe (${formatMonthly(priceCents)})`}
       </button>
+      <p className={mutedClass}>Renews every month. Cancel any time.</p>
       {error && <Notice tone="error">{error}</Notice>}
     </div>
   );
